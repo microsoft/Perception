@@ -1,0 +1,41 @@
+# Local tenant activity, identities, configuration, and authentication metadata
+/data/
+**/auth-record.json
+**/mg.authrecord.json
+**/store.json
+**/state.json
+**/schedule.json
+**/collection-config.json
+/.mg/
+
+# Credentials and local package-manager configuration
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.cer
+*.crt
+
+# Exports, logs, temporary files, and archives
+perception-*-sessions.json
+*.log
+*.tmp
+*.lock
+*.zip
+*.7z
+
+# Installed dependencies and test artifacts
+node_modules/
+coverage/
+playwright-report/
+test-results/
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini

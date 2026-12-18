@@ -1,0 +1,45 @@
+{
+  "name": "perception-user-dashboard",
+  "displayName": "Perception User Activity Dashboard",
+  "description": "Windows-local, read-only Microsoft Graph dashboard for Perception sessions, playbooks, agent runs, recorded initiators, and collection health, with a synthetic offline demo.",
+  "category": "dashboards",
+  "entryPoint": "README.md",
+  "inputs": [
+    {
+      "name": "tenantId",
+      "description": "Directory tenant GUID passed as -TenantId to Connect-Dashboard.ps1. Required for live sign-in; not needed for the demo.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "clientId",
+      "description": "Public-client application GUID passed as -ClientId to Connect-Dashboard.ps1. Required for live sign-in; not needed for the demo. No client secret is used.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "historyMode",
+      "description": "Choose and save all, 30days, 90days, or custom in the dashboard before live collection. Initial history filtering is local, not a server-side date filter.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "startDate",
+      "description": "UTC YYYY-MM-DD start date no later than today, required only for custom history mode.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "fullRefresh",
+      "description": "Optional full detail refresh selected in the UI or with Collect-PerceptionData.ps1 -FullRefresh.",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "PORT",
+      "description": "Optional local server environment variable for an available TCP port from 1 through 65535. Defaults to 47831; the bind address remains 127.0.0.1.",
+      "type": "integer",
+      "required": false
+    }
+  ]
+}
