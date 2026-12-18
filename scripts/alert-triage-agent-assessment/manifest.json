@@ -1,0 +1,39 @@
+{
+  "name": "alert-triage-agent-assessment",
+  "displayName": "Alert Triage Agent Assessment",
+  "description": "Collects Microsoft Graph security alerts and provides an offline, nominal assessment of potential Microsoft Perception Triage Agent coverage.",
+  "category": "scripts",
+  "entryPoint": "Get-TriageAgentAssessment.ps1",
+  "inputs": [
+    {
+      "name": "TenantId",
+      "description": "Required Microsoft Entra tenant GUID for Microsoft Graph and optional Defender portal collection.",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "Days",
+      "description": "Number of days of alert history to collect; integer from 1 through 365, default 30.",
+      "type": "integer",
+      "required": false
+    },
+    {
+      "name": "OutputDirectory",
+      "description": "Directory for generated assessment files; defaults to an output folder beside the script.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "IncludeTuningRules",
+      "description": "Optionally collect an experimental alert tuning snapshot through an unsupported internal Defender portal API.",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "name": "IncludeTuningRuleAlerts",
+      "description": "Optionally attempt experimental alert-to-rule association collection; requires IncludeTuningRules.",
+      "type": "boolean",
+      "required": false
+    }
+  ]
+}
