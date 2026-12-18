@@ -4,32 +4,53 @@ Measure agent effectiveness, identify untapped value, and operationalize emergin
 
 **Installing on a server or VM?** Follow the [Windows Server and Windows VM deployment guide](./WINDOWS-DEPLOYMENT.md) instead of the workstation quick start.
 
-## Customer quick start
+## First-time setup on Windows
 
-The workspace compares Microsoft Defender incidents with Perception reports.
-You can open the empty dashboard without signing in. To collect evidence, you
-need an approved Microsoft Entra registration and a work account authorized
-to read both services. **You do not need a model deployment to collect data.**
+| What you want to do | Steps |
+| --- | --- |
+| Preview the empty dashboard without signing in | Step 1 only |
+| Collect data using an approved registration and credentials | Step 1, then steps 4 and 5 |
+| Collect data without an existing registration | Analyst: step 1. Entra administrator: steps 2 and 3. Analyst: steps 4 and 5. |
 
-### 1. Open the dashboard
+Use a trusted, single-user Windows workstation with a browser and
+[PowerShell 7.2 or newer](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows).
+The interface is already built. **You do not need Node.js, npm, Azure CLI or a
+Foundry model to start the dashboard or collect data.**
 
-1. On a trusted Windows workstation, open `dashboards\perception-operationalization`
-   in your checkout. For the standalone ZIP, extract it and open `v01`.
-2. Open [PowerShell 7.2 or newer](https://learn.microsoft.com/powershell/scripting/install/installing-powershell-on-windows)
-   (`pwsh`, not Windows PowerShell 5.1) in the folder containing `Start-App.ps1`.
-   The interface is already built; no Node.js or npm installation is needed.
-3. Run `.\Start-App.ps1` and leave PowerShell open. If the browser does not
-   open, visit **http://127.0.0.1:8766/**.
+### 1. Start the dashboard (analyst)
 
-On first launch, **Data & Settings** opens with the **Workspace data** setup form.
-Once configured, opening the base URL starts in **Work & Outcomes**.
-The status bar shows the snapshot date, collection and AI activity. **Refresh**
-starts collection with the saved registration and scope, not unsaved edits.
-Open **Data & Settings** for progress, cancellation, retry and source coverage.
-The collection button is disabled until you save a registration. If your
-administrator already provided both IDs and an approved credential, go to step 4.
+In File Explorer, find the folder for your download:
 
-### 2. Prepare the Microsoft Entra registration (administrator)
+| What you have | Folder to open |
+| --- | --- |
+| Git checkout | From the repository root, open `dashboards\perception-operationalization`. |
+| GitHub **Code > Download ZIP** | Select **Extract All**, open the extracted repository folder (for example, `Perception-main`), then open `dashboards\perception-operationalization`. |
+| Standalone customer ZIP | Select **Extract All**, then open `v01`. |
+
+Keep the whole folder together in a private, writable location. You should see
+both `Start-App.ps1` and the `dist` folder. Do not open `index.html` directly.
+
+1. In that folder, click the File Explorer address bar, type `pwsh` and press
+   **Enter**. This opens PowerShell 7 in the correct folder.
+2. Run the following command and **leave PowerShell open**:
+
+   ```powershell
+   .\Start-App.ps1
+   ```
+
+3. If the browser does not open, visit [the dashboard](http://127.0.0.1:8766/)
+   on the same computer.
+
+**What you should see:** A new workspace opens **Data & Settings > Workspace data**.
+The collection button stays disabled until you save a registration. If you see
+**Work & Outcomes**, open **Data & Settings** to check the existing workspace.
+
+To collect data you need a work account with access to both Defender and
+Perception. If your administrator has supplied the **tenant ID**, **client ID**
+and **client secret value** for an approved registration, [skip to step 4](#4-save-the-workspace-analyst).
+Otherwise, send steps 2 and 3 to your Entra administrator.
+
+### 2. Configure Microsoft Entra access (administrator)
 
 Use an approved registration if available. The app does not provision access.
 
@@ -38,10 +59,11 @@ Use an approved registration if available. The app does not provision access.
 2. Open the approved app, or select **New registration**, enter a name such as
    `Perception Operationalization Dashboard`, choose **Accounts in this organizational
    directory only**, and select **Register**.
-3. Under **Authentication**, add or verify a **Web** redirect URI:
-   `http://localhost:8766/auth/callback`. Save the change. This is the sign-in
-   callback, **not** the dashboard URL. For a custom port, use the exact URI
-   shown in **Workspace data**.
+3. Under **Authentication**, choose **Add a platform > Web** or edit the
+   existing **Web** platform. Add `http://localhost:8766/auth/callback` as
+   the redirect URI and save. This is where Microsoft returns the analyst
+   after sign-in. **Do not enter the dashboard address here.** For a custom
+   port, use the exact URI shown in **Workspace data**.
 4. Under **API permissions > Add a permission > Microsoft Graph > Delegated
    permissions**, select `SecurityIncident.Read.All` and `Perception.Read.All`.
    Select **Add permissions**. Have an authorized administrator review and
@@ -50,21 +72,20 @@ Use an approved registration if available. The app does not provision access.
 5. From **Overview**, record **Directory (tenant) ID** and **Application
    (client) ID**. Do not use the Object ID.
 
-### 3. Prepare your client secret
+### 3. Provide the credentials (registration owner)
 
-If needed, the registration owner selects **Certificates & secrets > Client
-secrets > New client secret**, sets an approved expiry and selects **Add**.
-Use the **Value**, not the Secret ID. Use an approved secure handoff. Never put
-the value in a command, support message, screenshot or release archive.
+1. If a new secret is needed, open **Certificates & secrets > Client secrets >
+   New client secret**. Set an approved expiry and select **Add**.
+2. Copy the **Value** immediately. It is shown only once. The **Secret ID**
+   cannot be used to sign in.
+3. Provide the analyst with both IDs from step 2 and the secret value through
+   an approved secure channel. Never put the secret in a command, screenshot,
+   support message or repository.
 
-The default is Windows DPAPI encryption for the current user. No plain-text file
-is needed. Only enter the value in the masked **Client secret** field on your
-trusted local dashboard. Decline browser password saving. Other processes
-running as your Windows user can also use that user's DPAPI protection.
+### 4. Save the workspace (analyst)
 
-### 4. Save the workspace
-
-Under **Data & Settings > Workspace data > Existing collection sign-in registration**, enter:
+In the local dashboard, open **Data & Settings > Workspace data**. Expand
+**Existing collection sign-in registration** and fill in all three fields:
 
 | Dashboard field | What to enter |
 | --- | --- |
@@ -72,10 +93,17 @@ Under **Data & Settings > Workspace data > Existing collection sign-in registrat
 | Application (client) ID | Application (client) ID |
 | Client secret | The application secret value |
 
-**Check the tenant before selecting Save securely.** Saving
-creates an empty workspace tied to that tenant, even after restart. It does not
-sign in, fetch evidence or run AI. For another tenant, start with a separate,
-empty folder using `-DataDirectory`.
+Check the tenant ID, then select **Save securely**. Decline browser password
+saving. Windows encrypts the secret for your user account; no secret file
+is required. Other processes running as that user can also use DPAPI.
+
+**What you should see:** **Collect / refresh data** becomes available. An empty
+dashboard is still expected. Saving binds the workspace to this tenant but
+does not sign you in or fetch data. For another tenant, use `-DataDirectory`
+with a separate empty folder.
+
+<details>
+<summary>Optional: replace a secret or use an existing secret file</summary>
 
 The encrypted file is under `%LOCALAPPDATA%\PerceptionAgentInsights\Credentials`.
 Settings store only a reference. Use **Replace secret** for rotation or after
@@ -88,24 +116,33 @@ and select **Save registration settings**. Never paste the value into the path.
 To migrate, choose **Use Windows encryption instead** and enter the value again.
 The original file is not deleted. Saving a file path replaces the encrypted copy.
 
-### 5. Collect and verify the first snapshot
+</details>
+
+### 5. Collect and verify the first snapshot (analyst)
 
 1. Leave **Refresh scope** at **Since last successful pull**. For the first
    pull, **Modified within (days)** defaults to 7. Choose 1-7 days for both
    sources. An older incident updated yesterday is eligible.
 2. Select **Collect / refresh data** and complete Microsoft sign-in with the
    authorized account in the workspace tenant. Keep the app running.
-3. Watch **Data & Settings > Collection health** until collection finishes. Check coverage for
-   **both** Defender and Perception. A partial result can display saved data
-   even though one source did not finish.
+3. Open **Data & Settings > Collection health**. Verify that **both Defender
+   and Perception** finished successfully. If either is partial, review the
+   affected source and select **Retry** after resolving the problem. A snapshot
+   date alone does not confirm that both sources finished.
 4. Open **Work & Outcomes > Defender comparison**. If there are matches, select
    one to inspect **Perception outcome**. An empty comparison does not mean
    collection failed: the saved evidence must link to the same incident.
 
-For later updates, use **Since last successful pull** for changes or
+### Stop, restart and refresh
+
+When collection is idle, press **Ctrl+C** in PowerShell to stop the dashboard.
+To reopen the same workspace, repeat step 1 from the same folder under the
+same Windows account. If you specified `-DataDirectory`, use the same path.
+
+**Refresh** uses the saved registration and scope, not unsaved edits.
+Use **Since last successful pull** for changes or
 **Recollect time window** to reread the selected interval. **Reload saved data**
-works offline. Stop with **Ctrl+C** in PowerShell. Restart with the same command
-and data directory to reopen the saved workspace.
+works offline.
 
 ### Review emerging threats
 
@@ -189,7 +226,7 @@ server before rebuilding because it caches frontend assets at startup.
 
 ## Startup and collection reference
 
-Without `-Port`, startup defaults to `http://127.0.0.1:8766/`. The default evidence file is `data\Threat-Workspace.json` inside v01. First-time setup is available in **Workspace data** without a command-line initializer. Optional migration from your own approved legacy reports is available with `.\Import-WorkspaceSnapshot.ps1 -SourceDirectory '<your-snapshot-folder>'`; it refuses to overwrite an existing snapshot. Use `-DataDirectory` to select another single-tenant snapshot directory, `-NoOpen` to skip opening the browser, or `-Port` to choose a different port. Stop with Ctrl+C. Use only on a trusted, single-user workstation; do not tunnel or proxy the listener.
+Without `-Port`, startup defaults to `http://127.0.0.1:8766/`. The default evidence file is `data\Threat-Workspace.json` relative to the folder containing `Start-App.ps1`. First-time setup is available in **Workspace data** without a command-line initializer. Optional migration from your own approved legacy reports is available with `.\Import-WorkspaceSnapshot.ps1 -SourceDirectory '<your-snapshot-folder>'`; it refuses to overwrite an existing snapshot. Use `-DataDirectory` to select another single-tenant snapshot directory, `-NoOpen` to skip opening the browser, or `-Port` to choose a different port. Stop with Ctrl+C. Use only on a trusted, single-user workstation; do not tunnel or proxy the listener.
 
 The header and browser favicon share `assets\perception-logo.png`, a transparent copy of the supplied 50-by-50 logo sample. The sample's gray background is removed; the colored logo pixels are preserved. Vite bundles the local PNG, which the app serves as `image/png`.
 
@@ -413,7 +450,7 @@ For deeper analysis with an approved model:
   -ConfigurationPath .\data\foundry.config.json -DeepenProfiles -NoOpen
 ```
 
-For **fresh content analysis**, run the following from the `v01` folder only with an approved snapshot and deployment. This command sends saved Perception content and linked incident/comparison context to that model and may incur charges. It uses the Azure CLI sign-in by default; credentials are never required by the browser.
+For **fresh content analysis**, run the following from the folder containing `Start-App.ps1` only with an approved snapshot and deployment. This command sends saved Perception content and linked incident/comparison context to that model and may incur charges. It uses the Azure CLI sign-in by default; credentials are never required by the browser.
 
 ```powershell
 .\behavior\New-PerceptionAgentBehaviorReport.ps1 `
