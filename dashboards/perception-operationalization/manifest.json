@@ -1,0 +1,13 @@
+{
+  "name": "perception-operationalization",
+  "displayName": "Perception Operationalization Dashboard",
+  "description": "Measure agent effectiveness, identify untapped value, and operationalize emerging threat readiness.",
+  "category": "dashboards",
+  "entryPoint": "Start-App.ps1",
+  "inputs": [
+    {"name": "Port", "description": "Loopback port, 1024-65535. Default: 8766.", "type": "integer", "required": false},
+    {"name": "DataDirectory", "description": "Private local evidence folder. Defaults to data beside the launcher.", "type": "string", "required": false},
+    {"name": "NoOpen", "description": "Skip automatic browser launch.", "type": "boolean", "required": false},
+    {"name": "Days", "description": "Collection lookback in days, 1-7. Default: 7.", "type": "integer", "required": false}
+  ]
+}
