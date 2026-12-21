@@ -12,7 +12,6 @@ import OperationalValue from './OperationalValue.jsx';
 import {triageCounts} from './triageCounts.js';
 import AgentReview from './AgentReview.jsx';
 import {renderSankey} from './behavior/sankey.js';
-import perceptionLogo from './assets/perception-logo.png';
 
 const AttackEvidence=React.lazy(()=>import('./AttackEvidence.jsx').catch(error=>({
   default:()=> <p role="alert" className="empty">Could not load ATT&CK evidence: {error.message}. Reload the page to retry.</p>
@@ -185,7 +184,7 @@ function App(){
   useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ctx=gsap.context(()=>gsap.from('.mast h1',{y:8,opacity:0,duration:.32,ease:'power3.out',clearProps:'all'}),main);return ()=>ctx.revert()},[route.key]);
   const view=views[route.key];
   return <div className="shell"><a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current.focus()}}>Skip to workspace</a>
-    <div className="top"><div className="brand"><img src={perceptionLogo} alt="" width="32" height="32"/> Perception <span>Operationalization Dashboard</span></div><span className="edition">LOCAL &nbsp;/&nbsp; v01</span></div>
+    <div className="top"><div className="brand">Perception <span>Operationalization Dashboard</span></div><span className="edition">LOCAL &nbsp;/&nbsp; v01</span></div>
     <aside className="rail"><div className="rail-title">Workspace</div>
       <nav aria-label="Workspace views">{Object.entries(views).map(([k,v])=><a key={k} href={path(k)} aria-current={route.key===k?'page':undefined}><v.icon aria-hidden="true" size={17}/>{v.name}</a>)}</nav>
     </aside>

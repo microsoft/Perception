@@ -151,14 +151,33 @@ or search by name, article title or CVE. Suggestions come from saved titles
 and profiles, ranked by sessions with reports, not risk. Full CVEs match
 exactly. Check the matching sessions: overlapping names can group unrelated runs.
 
-- **Prepare** records eight tenant-wide checks. Mark a control verified only
-  with an evidence reference.
-- **Respond** shows the first 72 hours. **All Markdown** opens saved text
-  without a model. For phase mapping, optionally approve **AI extraction from
+- **Prepare** records ten tenant-wide checks. Assess user laptops and desktops
+  separately from servers, with their own status and evidence. Review shielding
+  eligibility, approvals, exclusions, rollback and patch ownership. Mark a control verified only
+  with an evidence reference. Each card links to a Microsoft portal and guidance
+  in new tabs. Check the signed-in tenant, permissions and licensing. Opening a
+  link does not change the assessment. Expand **Review details** for the
+  endpoint and shielding checklists.
+- **Respond** shows the first 72 hours. The detection target is 1–6 hours after
+  publication, overlapping with **Fix or shield** (4–24 hours).
+  **All Markdown** opens saved reports without a model. **Formatted** displays
+  Markdown tables, lists and JSON fields locally. **Source** shows the original
+  text. Section links scroll within the report. Shared reports open locally
+  only for an exact match in the same session. Recognized Defender paths and
+  web links open in a new tab on request. Review destinations carefully.
+  Embedded images and executable HTML remain disabled.
+  For phase mapping, optionally approve **AI extraction from
   original reports** under **Work & Outcomes > Intake to outcome map**.
-  **View reports** opens sources for a phase. A report can support multiple
+  **View reports** opens sources for a phase. **Find affected assets** and
+  **Validate exposure** share Recon reports. Review each asset's reachability;
+  the Recon session count is not a count of verified assets. A report can support multiple
   phases; findings do not establish individual authorship or verified protection.
-- **Measure** calculates six readiness measures from analyst-entered UTC times,
+- **Fix or shield** in Respond records patch availability and shielding plan status.
+  It shares publication time and two verified milestones with Measure: temporary
+  shielding and permanent remediation. Each needs its own evidence reference.
+  The original combined time to protection stays separate. Opening a link or
+  recording approval does not apply a shield or change Defender settings.
+- **Measure** calculates eight readiness measures from analyst-entered UTC times,
   counts and hunt status. Leave unavailable inputs blank.
 - **Decisions & gaps** records an owner, deadline, decision, residual risk
   and verification reference for each phase.
@@ -228,7 +247,7 @@ server before rebuilding because it caches frontend assets at startup.
 
 Without `-Port`, startup defaults to `http://127.0.0.1:8766/`. The default evidence file is `data\Threat-Workspace.json` relative to the folder containing `Start-App.ps1`. First-time setup is available in **Workspace data** without a command-line initializer. Optional migration from your own approved legacy reports is available with `.\Import-WorkspaceSnapshot.ps1 -SourceDirectory '<your-snapshot-folder>'`; it refuses to overwrite an existing snapshot. Use `-DataDirectory` to select another single-tenant snapshot directory, `-NoOpen` to skip opening the browser, or `-Port` to choose a different port. Stop with Ctrl+C. Use only on a trusted, single-user workstation; do not tunnel or proxy the listener.
 
-The header and browser favicon share `assets\perception-logo.png`, a transparent copy of the supplied 50-by-50 logo sample. The sample's gray background is removed; the colored logo pixels are preserved. Vite bundles the local PNG, which the app serves as `image/png`.
+The header is text-only. The browser favicon uses `assets\perception-logo.png`.
 
 ### Refresh incidents, expanded alerts, and comparisons
 

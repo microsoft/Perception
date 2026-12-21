@@ -47,6 +47,21 @@ export function mappedReports(rows,agent){
   });
 }
 
+export const protectionTimes=[
+  ['Time to temporary protection','time','Article published (UTC)','Shield applied and verified (UTC)'],
+  ['Time to permanent remediation','time','Article published (UTC)','Permanent fix verified (UTC)']
+];
+
+export function validateProtection(values){
+  for(const [name] of protectionTimes){
+    const end=values[name+'-b'];
+    if(!end)continue;
+    if(!values.published||!values[name+'-ref']?.trim())
+      throw Error(`${name}: enter the publication time and an evidence reference.`);
+    measure('time',values.published,end);
+  }
+}
+
 export function measure(type,a,b){
   if(type==='hunt')return a||'Unknown';
   if(!a||!b)return 'Unknown';
