@@ -2,6 +2,10 @@
 
 Measure agent effectiveness, identify untapped value, and operationalize emerging threat readiness.
 
+**[Download the standalone Windows dashboard v0.1.1 (ZIP)](https://github.com/microsoft/Perception/releases/download/perception-dashboard-v0.1.1/perception-dashboard-v0.1.1.zip)** · [View the GitHub release](https://github.com/microsoft/Perception/releases/tag/perception-dashboard-v0.1.1)
+
+Select **Extract All**, open `v01`, and follow step 1 below. You do not need the full repository or the **Source code** archives.
+
 **Installing on a server or VM?** Follow the [Windows Server and Windows VM deployment guide](./WINDOWS-DEPLOYMENT.md) instead of the workstation quick start.
 
 ## First-time setup on Windows
