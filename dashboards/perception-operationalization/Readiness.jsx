@@ -8,8 +8,8 @@ const phases=[
   ['0–1 h','Understand the threat','Security lead','Confirm relevance and scope.','Threat Intelligence'],
   ['0–1 h','Find affected assets','Exposure team','Assign owners to the affected inventory.','Recon'],
   ['1–4 h','Validate exposure','Exposure team','Review Recon findings and confirm reachability for each asset.','Recon'],
+  ['1–6 h','Detect the behavior','Detection engineering','Confirm tested, active rules and coverage gaps.','Detection Authoring'],
   ['4–24 h','Fix or shield','Service owner','Check patch availability. If delayed, review shielding. Verify protection and service health separately.','Posture Prioritization'],
-  ['Day 1','Detect the behavior','Detection engineering','Confirm tested, active rules and coverage gaps.','Detection Authoring'],
   ['Days 1–3','Review prior activity','Hunting team','Document the lookback period and verdict.'],
   ['Ongoing','Triage and contain','SOC lead','Verify alert closure and containment decisions.']
 ];
@@ -30,6 +30,12 @@ const controls=[
   ['Servers','Check onboarding and sensor health for exposed servers and domain controllers.',[
     ['Device inventory',devices],
     ['Inventory guide','https://learn.microsoft.com/en-us/defender-endpoint/machines-view-overview']]],
+  ['User endpoints','Review laptop and desktop coverage, patching and protection.',[
+    ['Device inventory',devices],
+    ['Microsoft Intune','https://intune.microsoft.com/'],
+    ['Security recommendations','https://security.microsoft.com/security-recommendations'],
+    ['ASR rules guide','https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference']],
+    'Check onboarding, sensor health, OS and app patches, and local admin rights. Review antivirus, cloud and tamper protection, ASR rules, network protection, SmartScreen, isolation and automated remediation.'],
   ['Sign-ins','Review Conditional Access policies and phishing-resistant MFA requirements.',[
     ['Conditional Access','https://entra.microsoft.com/#view/Microsoft_AAD_ConditionalAccess/ConditionalAccessBlade/~/Policies'],
     ['Policy guide','https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview'],
@@ -48,7 +54,8 @@ const controls=[
   ['Posture','Review improvement actions, owners and the next review date.',[
     ['Microsoft Secure Score','https://security.microsoft.com/securescore'],
     ['Secure Score guide','https://learn.microsoft.com/en-us/defender-xdr/microsoft-secure-score']]],
-  ['Vulnerability shielding','Check eligible devices, approval permissions, business-critical exclusions, rollback procedures and patch ownership.',shieldLinks]
+  ['Vulnerability shielding','Check eligibility, approvals, exclusions, rollback and patch ownership.',shieldLinks,
+    'Preview: In Defender, go to Perception → Playbooks → Reduce exposure risk. Confirm device eligibility, approval permissions and business-critical exclusions.']
 ];
 function ReviewLinks({links}){
   return <div className="review-links">{links.map(([label,href])=>
@@ -120,11 +127,23 @@ function Metric({metric,values,field}){
   </div>;
 }
 
-function ReportReader({files,label,onClose}){
+const ReportBody=React.lazy(()=>import('./ReportBody.jsx'));
+
+class ReportFallback extends React.Component{
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true}}
+  render(){
+    return this.state.failed?<p role="alert">Formatting unavailable. Select Source to read the saved report.</p>:this.props.children;
+  }
+}
+
+function ReportReader({files,label,onClose,inventory}){
   const dialog=useRef(null);
   const [index,setIndex]=useState(0);
   const [result,setResult]=useState(null);
-  const file=files[index];
+  const [source,setSource]=useState(false);
+  const [trail,setTrail]=useState([]);
+  const file=trail.at(-1)??files[index];
   useEffect(()=>{dialog.current.showModal()},[]);
   useEffect(()=>{
     const controller=new AbortController();
@@ -141,7 +160,9 @@ function ReportReader({files,label,onClose}){
   return <dialog ref={dialog} onClose={onClose} className="report-reader" aria-label="Saved Markdown reports">
     <div className="desk-heading"><h3>{label} · {index+1} / {files.length}</h3>
       <button className="action" onClick={()=>dialog.current.close()}>Close</button></div>
-    <select aria-label="Select saved report" value={index} onChange={e=>setIndex(Number(e.target.value))}>
+    {trail.length>0&&<button className="action" onClick={()=>setTrail(trail.slice(0,-1))}>Back to previous report</button>}
+    <select aria-label="Select saved report" value={trail.length?'':index} onChange={e=>{setTrail([]);setIndex(Number(e.target.value))}}>
+      {trail.length>0&&<option value="" disabled>Linked report</option>}
       {files.map((f,i)=><option key={i} value={i}>{i+1}. {[...new Set(f.items.map(x=>x.kind))].join(', ')||'No mapped outcome'} · {f.title}</option>)}
     </select>
     <p>{file.title}</p>
@@ -150,8 +171,16 @@ function ReportReader({files,label,onClose}){
       <p>Session: {file.session}</p><p>Output: {file.outputId}</p><code>SHA-256: {file.hash}</code>
       {file.items.map(item=><p key={item.runId}><b>{item.kind} · line {item.sourceLine}</b> — {item.detail}</p>)}
     </details>
-    {result?.file!==file?<p role="status">Loading saved Markdown…</p>:result.error?<p role="alert">{result.error}</p>:
-      <pre tabIndex="0" aria-label="Original Markdown" key={index}>{result.text}</pre>}
+    <div className="modes" role="group" aria-label="Report view">
+      <button aria-pressed={!source} onClick={()=>setSource(false)}>Formatted</button>
+      <button aria-pressed={source} onClick={()=>setSource(true)}>Source</button>
+    </div>
+    {!source&&<p className="muted">External links ↗ open in a new tab. Check the destination before opening untrusted references.</p>}
+    {result?.file!==file?<p role="status">Loading saved report…</p>:result.error?<p role="alert">{result.error}</p>:source?
+      <pre tabIndex="0" aria-label="Original Markdown" key={index}>{result.text}</pre>:
+      <ReportFallback key={index}><React.Suspense fallback={<p role="status">Formatting report…</p>}>
+        <ReportBody text={result.text} related={inventory.filter(f=>f.session===file.session)} onOpen={next=>setTrail([...trail,next])}/>
+      </React.Suspense></ReportFallback>}
   </dialog>;
 }
 
@@ -191,7 +220,7 @@ export default function Readiness({data}){
     setDirty(false);fn();
   }
   return <section className="readiness" aria-label="Readiness review">
-    {reader&&<ReportReader {...reader} onClose={()=>setReader(null)}/>}
+    {reader&&<ReportReader {...reader} inventory={files} onClose={()=>setReader(null)}/>}
     <div className="modes">{sections.map(name=><button key={name} aria-pressed={section===name}
       onClick={()=>section!==name&&switchTo(()=>setSection(name))}>{name}</button>)}</div>
     {section!=='Prepare'&&<>
@@ -237,11 +266,11 @@ export default function Readiness({data}){
           section==='Prepare'?<>
             <strong>{controls.filter(([name])=>values[name]==='Verified').length} of {controls.length} marked verified</strong>
             <p>Links open in a new tab. Check the portal tenant before reviewing settings. Access depends on licensing and permissions.</p>
-            <div className="value-grid">{controls.map(([name,check,links])=><div className="value-metric" key={name}>
-              <h3>{name}</h3><p>{check}</p>
-              {name==='Vulnerability shielding'&&<p>Preview · In Defender, check Perception → Playbooks → Reduce exposure risk.</p>}
+            <div className="value-grid standing-grid">{controls.map(([name,check,links,details])=><div className="value-metric" key={name}>
+              <h3>{name}</h3>
+              <div><p>{check}</p>{details&&<details><summary>Review details</summary><p>{details}</p></details>}</div>
               <ReviewLinks links={links}/>
-              {field(name,'Status',['Verified','Partial','Gap'])}{field(name+'ref','Evidence reference')}
+              <div className="standing-fields">{field(name,'Status',['Verified','Partial','Gap'])}{field(name+'ref','Evidence reference')}</div>
             </div>)}</div></>:section==='Measure'||section==='Respond'?<>
               {section==='Respond'&&<>
                 <p>Review the Risk Reduction Agent plan in Defender. Approval does not apply a shield here. Predictive shielding during an attack is separate.</p>
