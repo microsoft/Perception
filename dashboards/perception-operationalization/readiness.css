@@ -1,4 +1,6 @@
 .readiness{overflow-wrap:anywhere}
+.readiness .review-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0;font-size:14px}
+.readiness .review-links a{color:var(--moss);text-decoration:underline;text-underline-offset:3px}
 .readiness .report-reader{margin:auto;width:min(94vw,1050px);max-height:92vh;padding:20px;border-radius:12px;color:inherit;background:var(--paper)}
 .report-reader::backdrop{background:#14281dcc}
 .report-reader select,.report-reader pre{width:100%;margin:12px 0;padding:12px;border:1px solid var(--edge);border-radius:8px;background:white}

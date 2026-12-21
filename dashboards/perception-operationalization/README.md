@@ -151,14 +151,24 @@ or search by name, article title or CVE. Suggestions come from saved titles
 and profiles, ranked by sessions with reports, not risk. Full CVEs match
 exactly. Check the matching sessions: overlapping names can group unrelated runs.
 
-- **Prepare** records eight tenant-wide checks. Mark a control verified only
-  with an evidence reference.
+- **Prepare** records nine tenant-wide checks, including vulnerability shielding
+  eligibility, approvals, exclusions, rollback and patch ownership. Mark a control verified only
+  with an evidence reference. Each card links to a Microsoft portal and guidance
+  in new tabs. Check the signed-in tenant, permissions and licensing. Opening a
+  link does not change the assessment.
 - **Respond** shows the first 72 hours. **All Markdown** opens saved text
   without a model. For phase mapping, optionally approve **AI extraction from
   original reports** under **Work & Outcomes > Intake to outcome map**.
-  **View reports** opens sources for a phase. A report can support multiple
+  **View reports** opens sources for a phase. **Find affected assets** and
+  **Validate exposure** share Recon reports. Review each asset's reachability;
+  the Recon session count is not a count of verified assets. A report can support multiple
   phases; findings do not establish individual authorship or verified protection.
-- **Measure** calculates six readiness measures from analyst-entered UTC times,
+- **Fix or shield** in Respond records patch availability and shielding plan status.
+  It shares publication time and two verified milestones with Measure: temporary
+  shielding and permanent remediation. Each needs its own evidence reference.
+  The original combined time to protection stays separate. Opening a link or
+  recording approval does not apply a shield or change Defender settings.
+- **Measure** calculates eight readiness measures from analyst-entered UTC times,
   counts and hunt status. Leave unavailable inputs blank.
 - **Decisions & gaps** records an owner, deadline, decision, residual risk
   and verification reference for each phase.

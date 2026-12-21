@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {discoverThreats,mappedReports,measure,reportSignals,threatSessions} from '../readiness.js';
+import {discoverThreats,mappedReports,measure,reportSignals,threatSessions,validateProtection} from '../readiness.js';
+
+test('shielding and permanent remediation require independent evidence, not a plan or legacy timestamp',()=>{
+  const review={published:'2026-12-01T01:00',shieldPlan:'Approved','Time to protection-b':'2026-12-01T02:00'};
+  validateProtection(review);
+  review['Time to permanent remediation-b']='2026-12-02T03:00';
+  assert.throws(()=>validateProtection(review),/evidence/);
+  review['Time to permanent remediation-ref']='ticket';
+  validateProtection(review);
+  review['Time to temporary protection-b']='2026-12-01T02:00';
+  assert.throws(()=>validateProtection(review),/evidence/);
+  review['Time to temporary protection-ref']='verification';
+  validateProtection(review);
+  review.published='2026-12-01T03:00';
+  assert.throws(()=>validateProtection(review),/publication/);
+});
 
 test('discovers local targets, ranks distinct sessions with reports and isolates CVEs',()=>{
   const p={intake:'threat-led',session:'a',threatTarget:'North',title:'Tool Profile: North',evidence:{reportCount:1}};
