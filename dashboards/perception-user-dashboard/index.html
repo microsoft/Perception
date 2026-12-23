@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perception | Activity dashboard</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--cp-bg);color:var(--cp-text);font:14px "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif}
+button,input,select{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;padding:9px 12px}
+button{cursor:pointer}button:hover{border-color:var(--cp-accent);background:var(--cp-accent-soft)}button:disabled{opacity:.55;cursor:wait}button.primary{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cp-accent);outline-offset:3px}
+header{border-bottom:1px solid var(--cp-border);background:var(--cp-bg-elevated);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:20px;font-weight:650;letter-spacing:-.4px}.brand span{color:var(--cp-accent)}.eyebrow{text-transform:uppercase;letter-spacing:1.6px;font-size:11px;color:var(--cp-text-muted);font-weight:600}
+main{max-width:1480px;margin:auto;padding:32px}.topline{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:32px;font-weight:600;letter-spacing:-1px;margin:8px 0}h2{font-size:17px;margin:0 0 16px}h3{font-size:15px;margin:20px 0 12px}p{line-height:1.6}.muted,small{color:var(--cp-text-muted)}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.notice{padding:12px 16px;border:1px solid var(--cp-border);background:var(--cp-bg-elevated);border-radius:.625rem;margin:20px 0;white-space:pre-wrap;overflow-wrap:anywhere}.notice.error{border-color:var(--cp-danger);color:var(--cp-danger)}.notice.demo{border-color:var(--cp-warning)}
+.notice.warning{border-color:var(--cp-warning)}
+.card{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px;padding:24px;margin-top:20px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{display:flex;flex-direction:column;gap:6px;color:var(--cp-text-muted);font-size:12px}input[type=search]{min-width:220px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:20px}.kpi{padding:20px;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}.kpi strong{display:block;font-size:32px;font-weight:600;margin:8px 0}.kpi span{color:var(--cp-text-muted);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}.grid>*{min-width:0}.scroll{overflow:auto;max-height:520px;max-width:100%}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--cp-text-muted);background:var(--cp-surface-soft);position:sticky;top:0}td,th{padding:12px;border-bottom:1px solid var(--cp-border);vertical-align:top}td small{display:block;margin-top:4px}td{overflow-wrap:anywhere}.link{border:0;background:var(--cp-accent-soft);color:var(--cp-accent);text-align:left;padding:6px 8px}
+.badge{display:inline-block;font-size:11px;border:1px solid var(--cp-border);border-radius:6px;padding:3px 7px;white-space:nowrap}.succeeded{color:var(--cp-success)}.failed{color:var(--cp-danger)}.waiting,.running{color:var(--cp-warning)}.chart{min-width:440px}.barrow{display:grid;grid-template-columns:100px 1fr 40px;gap:12px;align-items:center;margin:10px 0}.track{height:20px;background:var(--cp-surface-soft);border-radius:4px;overflow:hidden;display:flex}.segment{height:100%;min-width:1px;background:var(--cp-accent)}.segment.succeeded{background:var(--cp-success)}.segment.failed{background:var(--cp-danger)}.segment.waiting,.segment.running{background:var(--cp-warning)}.segment.canceled,.segment.unknown,.segment.notStarted{background:var(--cp-border-strong)}
+.legend{display:flex;gap:16px;margin-top:16px;font-size:12px;color:var(--cp-text-muted)}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--cp-accent);margin-right:5px}.legend .ok{background:var(--cp-success)}.legend .bad{background:var(--cp-danger)}.legend .wait{background:var(--cp-warning)}
+details{padding:12px 0;border-bottom:1px solid var(--cp-border)}summary{cursor:pointer;font-weight:600;line-height:1.8}.mono{font-family:Consolas,"Courier New",Courier,monospace;font-size:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--cp-surface-soft);padding:12px;border-radius:.625rem}footer{margin:24px 0;color:var(--cp-text-muted);font-size:12px}.empty{padding:24px;color:var(--cp-text-muted);text-align:center}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:minmax(0,1fr)}main{padding:16px}header{padding:16px;flex-wrap:wrap}.topline{align-items:flex-start;flex-direction:column}}@media(max-width:550px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:16px;min-width:0}.filters label,.filters input,.filters select{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>◈</span> Perception <small>/ Activity intelligence</small></div><div class="actions"><span class="badge">Microsoft Graph · beta</span><button id="theme" aria-label="Toggle color theme">Light / dark</button></div></header>
+<main>
+<div class="topline"><div><div class="eyebrow">Security operations / Execution visibility</div><h1>From playbook to agent.</h1><p class="muted">Understand who initiated work, what ran, and where it stands.</p></div><div class="actions"><label>Data source<select id="source"><option value="live">Live collected data</option><option value="demo">Demo / synthetic data</option></select></label><button id="pull" class="primary" disabled>Pull now</button><button id="fullRefresh" disabled>Full refresh now</button><button id="export">Export sessions</button></div></div>
+<div id="banner" class="notice" role="status">Loading dashboard...</div><div id="error" class="notice error" role="alert" hidden></div>
+<section class="card" aria-label="Import and incremental sync">
+<h2>History &amp; incremental sync</h2>
+<p class="muted">Choose the initial history range before the first live pull. Later pulls scan all session-list pages, but fetch details only for new, changed, unfinished, incomplete, or unversioned sessions. A full detail reconciliation runs every 7 days, at the next pull.</p>
+<div class="filters"><label>Initial history<select id="historyMode"><option value="">Choose initial history...</option><option value="all">All available history</option><option value="30days">Last 30 days at first import</option><option value="90days">Last 90 days at first import</option><option value="custom">From a specific UTC date</option></select></label><label>Custom start date · UTC<input id="historyStart" type="date" disabled></label><button id="saveHistory">Save import settings</button></div>
+<p id="historyState" class="muted" role="status">Loading import settings...</p>
+<p id="syncSummary" class="muted"></p><p id="syncProgress" class="muted" role="status"></p>
+<details id="skippedReport" class="notice warning" hidden><summary id="skippedSummary"></summary><div id="skippedItems" class="scroll"></div></details>
+<small>Graph has no delta endpoint or date filter here. Unchanged completed details may lag until reconciliation if only a child run changes. Existing local history is never deleted when changing the import range. Sessions with missing dates are included to avoid silent gaps.</small>
+</section>
+<section class="card filters" aria-label="Report filters">
+<label>Group by<select id="period"><option value="day">Day</option><option value="week">Week · Monday start</option><option value="month">Month</option></select></label>
+<label>From · UTC<input id="from" type="date"></label><label>Through · UTC<input id="to" type="date"></label>
+<label>Playbook<select id="playbook"><option value="">All playbooks</option></select></label><label>Initiating principal<select id="principal"><option value="">All principals</option></select></label>
+<label>Session status<select id="status"><option value="">All statuses</option><option value="succeeded">Succeeded</option><option value="running">Running</option><option value="waiting">Waiting for input</option><option value="failed">Failed</option><option value="canceled">Canceled</option><option value="notStarted">Not started</option><option value="unknown">Unknown / future</option></select></label>
+<label>Search<input id="search" type="search" placeholder="Session, playbook, agent, initiator"></label><button id="reset">Reset</button>
+</section>
+<section id="kpis" class="kpis" aria-label="Activity metrics"></section>
+<div class="grid"><section class="card"><h2>Playbook activity</h2><p class="muted">Select a playbook to explore its sessions and contributing agents.</p><div id="playbooks" class="scroll"></div></section><section class="card"><h2>Execution trend <small id="periodLabel"></small></h2><div class="scroll"><div id="trend" class="chart"></div></div><div class="legend"><span><i class="ok"></i>Succeeded</span><span><i class="bad"></i>Failed</span><span><i class="wait"></i>Active / waiting</span><span>Other</span></div></section></div>
+<div class="grid"><section class="card"><h2>Session explorer</h2><p class="muted">Open a session for recorded identities, status details, and agent runs.</p><div id="sessions" class="scroll"></div></section><section class="card"><h2>Who initiated work</h2><p class="muted">Service-recorded principals; a session may record more than one.</p><div id="people" class="scroll"></div></section></div>
+<section class="card"><h2>Agent breakdown</h2><p class="muted">Agent runs belonging to the filtered sessions. Run initiators are shown separately from parent-session initiators.</p><div id="agents"></div></section>
+<section class="card"><h2>Automate data collection</h2><p class="muted">Windows Task Scheduler runs independently of this browser and server, while this Windows user is signed in. Times use the computer's local timezone.</p>
+<div class="filters"><label>Frequency<select id="frequency"><option value="off">Off · manual only</option><option value="hourly">Every hour</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></label><label>Local time · daily / weekly<input id="time" type="time" value="09:00"></label><label>Weekly day<select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label><button id="save" class="primary">Save schedule</button><button id="verify">Verify scheduled task</button></div><p id="scheduleState" class="muted" role="status"></p>
+<details><summary>First-time sign-in</summary><p>Register or use an Entra public-client app with delegated <code>Perception.Read.All</code>, obtain required consent, and allow WAM authentication. From this folder, run:</p><pre class="mono">pwsh -NoProfile -File .\Connect-Dashboard.ps1 -TenantId "&lt;tenant-id&gt;" -ClientId "&lt;app-id&gt;"</pre><p>Then select live data and click Pull now. Scheduled runs use the same Windows user's cached delegated sign-in. If refresh requires interaction or access expires, the pull fails visibly; sign in again. No client secret is needed.</p></details></section>
+<footer>UTC reporting · Weeks start Monday · Counts use session creation time and latest observed status, not historical status at period end. Undated sessions are excluded when dates are filtered. Visibility is limited to the collecting account's API access. Locally retained sessions may no longer be present in the service.</footer>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels = {succeeded:'Succeeded',failed:'Failed',running:'Running',waiting:'Waiting for input',canceled:'Canceled',notStarted:'Not started',unknown:'Unknown / future'};
+let token='', current=null, request=0, wasRunning=false, manualRunning=false, scheduleLoaded=false, collectionReady=false, configLoaded=false;
+function fail(error){$('error').hidden=false;$('error').textContent=error.message}
+async function api(url, config){const response=await fetch(url,config);const data=await response.json();if(!response.ok)throw new Error(data.error||`HTTP ${response.status}`);return data}
+function post(url,data={}){return api(url,{method:'POST',headers:{'Content-Type':'application/json','X-Dashboard-Token':token},body:JSON.stringify(data)})}
+function table(headers, rows){return rows.length?`<table><thead><tr>${headers.map(h=>`<th>${escape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<div class="empty">No activity matches these filters.</div>'}
+function renderSkipped(items=[],running=false,failed=false){
+  $('skippedReport').hidden=$('source').value==='demo'||!items.length;
+  $('skippedSummary').textContent=`${running?'Pull in progress':failed?'Pull failed':'Completed with warnings'}: ${items.length} session(s) skipped`;
+  $('skippedItems').innerHTML=table(['Session','Missing resource','Availability','Cached data','Checked at'],items.map(item=>[
+    `<span class="mono">${escape(item.sessionId)}</span><small>${escape(item.displayName)}</small>`,
+    `${escape(item.resource)} (HTTP 404)`,item.sessionUnavailable?'Parent session also unavailable':'Parent exists; details unavailable',
+    item.retainedCachedData?'Retained; stale / incomplete':'No cached data',escape(item.lastCheckedDateTime),
+  ]));
+}
+function collectionNote(session){
+  const issue=session.collectionIssue;if(!issue)return '';
+  return `<p class="notice warning">${issue.sessionUnavailable?'Session unavailable (404); showing its last cached observation.':`Details unavailable (404); ${issue.retainedCachedData?'cached details are stale.':'no cached details are available.'}`} Missing resource: ${escape(issue.resource)}. Checked: ${escape(issue.lastCheckedDateTime)}.</p>`;
+}
+function state(item){if(item.status==='failed'&&['stopped','canceled'].includes(item.statusDetail))return 'canceled';if(item.status==='running'&&['waitingForInput','pendingInput'].includes(item.statusDetail))return 'waiting';return labels[item.status]?item.status:'unknown'}
+function badge(key){return `<span class="badge ${escape(key)}">${escape(labels[key]||key)}</span>`}
+function identity(value){return Object.entries(value||{}).filter(([k,v])=>['user','agent','application','device'].includes(k)&&v).map(([k,v])=>`${v.displayName||v.id||'Not recorded'} (${k})`).join(' + ')||'Not recorded'}
+function options(id,values,key,label){const previous=$(id).value;$(id).innerHTML=`<option value="">All ${id==='principal'?'principals':'playbooks'}</option>`+values.map(v=>`<option value="${escape(v[key])}">${escape(v[label])}</option>`).join('');$(id).value=previous}
+function collectionControls(){for(const id of ['pull','fullRefresh'])$(id).disabled=$('source').value==='demo'||manualRunning||!collectionReady}
+async function load(){
+  const sequence=++request;
+  const params=new URLSearchParams({demo:String($('source').value==='demo')});
+  for(const id of ['period','from','to','playbook','principal','status','search'])if($(id).value)params.set(id,$(id).value);
+  try{
+    const r=await api('/api/report?'+params);if(sequence!==request)return;current=r;$('error').hidden=true;
+    options('playbook',r.options.playbooks,'id','label');options('principal',r.options.people,'key','label');
+    collectionControls();
+    const scan=r.sync?.lastScan;
+    const saved=r.lastSaved||r.lastSuccess, skipped=scan?.skippedSessions||0;
+    $('banner').className='notice'+(r.source==='demo'?' demo':skipped?' warning':'');
+    $('banner').textContent=r.source==='demo'?'DEMO DATA — Synthetic activity only. This is not your tenant.':saved?`${skipped?'Completed with warnings':'Live collected data'} · Last saved pull: ${new Date(saved).toLocaleString()} · ${r.collectedCount} sessions fully processed; ${skipped} skipped. Last complete pull: ${r.lastSuccess?new Date(r.lastSuccess).toLocaleString():'Not yet completed'}. Retained history is included.`:'No live data collected yet. Expand First-time sign-in below, connect to Graph, then click Pull now. Or select Demo to explore.';
+    $('syncSummary').textContent=r.source==='demo'?'Demo preview: no tenant data is pulled.':scan?`Last ${scan.fullReconciliation?`full reconciliation${skipped?' (incomplete)':''}`:'incremental pull'}: ${scan.listedSessions} listed · ${scan.newSessions} new · ${scan.refreshedSessions} detail sets fetched · ${scan.reusedSessions} reused · ${skipped} skipped · ${scan.outsideWindow} outside initial range. Last full reconciliation: ${r.sync.lastFullReconciliationDateTime?new Date(r.sync.lastFullReconciliationDateTime).toLocaleString():'Not yet completed'}. Initial history start: ${r.sync.historyStartDateTime||'all available'}.`:'No incremental statistics yet. Existing complete imports are preserved and used as the starting baseline.';
+    renderSkipped(scan?.skippedItems);
+    if(r.source==='live'&&r.coverage?.earliest)$('syncSummary').textContent+=` Retained history covers ${r.coverage.earliest.slice(0,10)} through ${r.coverage.latest.slice(0,10)} (UTC).`;
+    $('kpis').innerHTML=[['Playbook sessions',r.summary.total],['Succeeded',r.summary.succeeded],['Running / waiting',r.summary.running+r.summary.waiting],['Failed',r.summary.failed],['Canceled',r.summary.canceled],['Agent runs',r.agents.reduce((n,a)=>n+a.total,0)]].map(([label,n])=>`<div class="kpi"><span>${label}</span><strong>${n}</strong></div>`).join('');
+    $('playbooks').innerHTML=table(['Playbook','Runs','Success','Active / waiting','Failed / canceled'],r.playbooks.map(p=>[`<button class="link" data-playbook="${escape(p.id)}">${escape(p.displayName||p.id)}</button>`,p.total,p.succeeded,p.running+p.waiting,`${p.failed} / ${p.canceled}`]));
+    const max=Math.max(1,...r.trend.map(t=>t.total));$('periodLabel').textContent=`/ ${$('period').value} · UTC`;
+    $('trend').innerHTML=r.trend.length?r.trend.map(t=>`<div class="barrow"><small>${escape(t.date)}</small><div class="track">${Object.keys(labels).filter(k=>t[k]).map(k=>`<div class="segment ${k}" style="width:${t[k]/max*100}%" title="${escape(labels[k])}: ${t[k]}"></div>`).join('')}</div><small>${t.total}</small></div>`).join(''):'<div class="empty">No dated activity.</div>';
+    if(r.undated)$('trend').innerHTML+=`<small>${r.undated} undated sessions not plotted.</small>`;
+    $('people').innerHTML=table(['Principal','Sessions','Succeeded','Failed'],r.people.map(p=>[`<button class="link" data-principal="${escape(p.key)}">${escape(p.label)}</button><small>${escape(p.kind)}</small>`,p.total,p.succeeded,p.failed]));
+    $('sessions').innerHTML=r.sessions.length?r.sessions.map(s=>`<details><summary>${badge(s.lifecycle)} ${s.collectionIssue?'<span class="badge waiting">Stale / incomplete</span> ':''}${escape(s.displayName||s.id)}</summary>${collectionNote(s)}<p>${escape(s.playbookDefinition?.displayName||'Playbook not recorded')}<br><strong>Session initiator:</strong> ${escape(s.recordedInitiator)}<br><strong>Created:</strong> ${escape(s.createdDateTime||'Not recorded')}<br><strong>Last session observation:</strong> ${escape(s.lastObservedDateTime||'Demo')}<br><strong>Details last fetched:</strong> ${escape(s.detailsObservedDateTime||(s.collectionIssue?'Not fetched':s.lastObservedDateTime||'Demo'))}<br><strong>Status detail:</strong> ${escape(s.statusDetail||'Not recorded')}<br><span class="mono">${escape(s.id)}</span></p>${runTable(s.agentRuns||[],s.recordedInitiator)}</details>`).join(''):'<div class="empty">No sessions. Connect and pull live data, or try Demo.</div>';
+    $('agents').innerHTML=r.agents.length?r.agents.map(a=>`<details><summary>${escape(a.displayName)} <span class="badge">${a.total} runs</span> <small>${a.succeeded} succeeded · ${a.failed} failed · ${a.canceled} canceled</small></summary><div class="scroll">${runTable(a.runs)}</div></details>`).join(''):'<div class="empty">No agent runs returned for these sessions.</div>';
+  }catch(error){if(sequence===request)fail(error)}
+}
+function runTable(runs,parent){return table(['Agent / run','Status','Run initiator','Parent session initiator','Duration'],runs.map(r=>[
+  `${escape(r.agent?.displayName||r.agent?.definitionName||'Not recorded')}<small class="mono">${escape(r.id)}</small>${r.sessionId?`<small>Session: ${escape(r.sessionId)}</small>`:''}`,
+  `${badge(state(r))}<small>${escape(r.statusDetail||'')}</small>${r.failureInfo?`<pre>${escape(JSON.stringify(r.failureInfo,null,2))}</pre>`:''}`,
+  escape(r.recordedInitiator||identity(r.initiatedBy)),escape(r.parentInitiator||parent||'Not recorded'),
+  r.durationInMilliseconds==null?'Not recorded':`${(Number(r.durationInMilliseconds)/1000).toFixed(1)} s`
+]))}
+async function refreshState(){
+  const s=await api('/api/state');token=s.token;
+  const running=s.collecting||s.collection?.running===true;
+  manualRunning=s.collecting;
+  collectionReady=Boolean(s.collectionConfig);
+  $('pull').textContent=s.collecting?'Pulling...':running?'Retry pull':'Pull now';collectionControls();
+  if(!configLoaded){$('historyMode').value=s.collectionConfig?.historyMode||'';$('historyStart').value=s.collectionConfig?.startDate||'';$('historyStart').disabled=$('historyMode').value!=='custom';configLoaded=true;$('historyState').textContent=collectionReady?'Import settings saved. Incremental details + full reconciliation every 7 days at the next pull. Expanding the range backfills history; existing records are retained.':'Before your first live pull, choose a history range and save import settings.'}
+  const progress=s.collection?.progress;
+  $('syncProgress').textContent=running?(progress?`Pull in progress: ${progress.processed} processed of ${progress.listed} listed · ${progress.refreshed} fetched · ${progress.reused} reused · ${progress.skipped||0} skipped.`:'Pull in progress: enumerating session pages...'):'';
+  if(!scheduleLoaded){for(const id of ['frequency','time','day'])$(id).value=s.schedule[id];scheduleLoaded=true;$('scheduleState').textContent=`Saved schedule: ${s.schedule.frequency}. Use Verify scheduled task to check Windows.`}
+  if(wasRunning&&!running)await load();wasRunning=running;
+  renderSkipped(s.collection?(s.collection.skippedItems||s.collection.stats?.skippedItems||[]):current?.sync?.lastScan?.skippedItems,running,Boolean(s.processError||s.collection?.error));
+  if(s.processError||s.collection?.error)fail(new Error(s.processError||s.collection.error));
+}
+for(const id of ['source','period','from','to','playbook','principal','status'])$(id).addEventListener('change',load);
+let debounce;$('search').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(load,250)});
+$('reset').onclick=()=>{for(const id of ['from','to','playbook','principal','status','search'])$(id).value='';load()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-playbook],[data-principal]');if(!b)return;if(b.dataset.playbook)$('playbook').value=b.dataset.playbook;if(b.dataset.principal&&b.dataset.principal!=='unrecorded')$('principal').value=b.dataset.principal;load()});
+$('theme').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+async function collect(fullRefresh){try{manualRunning=true;collectionControls();await post('/api/collect',{fullRefresh});await refreshState()}catch(e){fail(e);manualRunning=false;collectionControls()}}
+$('pull').onclick=()=>collect(false);
+$('fullRefresh').onclick=()=>collect(true);
+$('historyMode').onchange=()=>{$('historyStart').disabled=$('historyMode').value!=='custom'};
+$('saveHistory').onclick=async()=>{try{$('saveHistory').disabled=true;await post('/api/collection-config',{historyMode:$('historyMode').value,startDate:$('historyStart').value,reconciliationDays:7});configLoaded=false;await refreshState();$('error').hidden=true}catch(e){fail(e)}finally{$('saveHistory').disabled=false}};
+$('save').onclick=async()=>{try{$('save').disabled=true;const c=await post('/api/schedule',Object.fromEntries(['frequency','time','day'].map(id=>[id,$(id).value])));$('scheduleState').textContent=`Schedule saved and task verified: ${c.frequency}. ${c.frequency==='hourly'?'First run in approximately one minute.':''}`;$('error').hidden=true}catch(e){fail(e)}finally{$('save').disabled=false}};
+$('verify').onclick=async()=>{try{$('verify').disabled=true;const s=await api('/api/schedule-status');$('scheduleState').textContent=s.installed?`${s.taskName} · ${s.state} · Next: ${s.nextRun} · Last result: ${s.lastResult}`:'No Windows collection task is installed.'}catch(e){fail(e)}finally{$('verify').disabled=false}};
+$('export').onclick=()=>{if(!current)return;const blob=new Blob([JSON.stringify({source:current.source,exportedAt:new Date().toISOString(),sessions:current.sessions},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`perception-${current.source}-sessions.json`;a.click();URL.revokeObjectURL(url)};
+await load();try{await refreshState()}catch(e){fail(e)}
+let polling=false;setInterval(async()=>{if(polling)return;polling=true;try{const previous=current?.lastSaved||current?.lastSuccess;await refreshState();if(!wasRunning){const r=await api('/api/report?demo='+($('source').value==='demo'));if((r.lastSaved||r.lastSuccess)!==previous&&$('source').value!=='demo')await load()}}catch(e){fail(e)}finally{polling=false}},5000);
+</script>
+</body>
+</html>

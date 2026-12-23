@@ -1,0 +1,15 @@
+* text=auto
+*.ps1 text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+
+data/ export-ignore
+node_modules/ export-ignore
+.env* export-ignore
+.npmrc export-ignore
+*.log export-ignore
+*.tmp export-ignore
+*.zip export-ignore
+playwright-report/ export-ignore
+test-results/ export-ignore
